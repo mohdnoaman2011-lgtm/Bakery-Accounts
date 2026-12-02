@@ -1,18 +1,53 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:bakery_accounts/models/expense.dart';
+import 'package:bakery_accounts/models/transfer.dart';
 import 'package:bakery_accounts/state/app_controller.dart';
-import 'package:bakery_accounts/state/sample_data.dart';
+
+AppController _sample() {
+  final c = AppController();
+  c.addExpense(Expense(name: 'أحمد', amount: 1500, date: DateTime(2026, 11, 28)));
+  c.addExpense(Expense(name: 'محمد', amount: 2300, date: DateTime(2026, 11, 25)));
+  c.addTransfer(Transfer(
+    operationNumber: '1',
+    bank: 'بنك مصر',
+    amount: 5000,
+    date: DateTime(2026, 11, 27),
+  ));
+  return c;
+}
 
 void main() {
-  test('الإجمالي = إجمالي المنصرف + إجمالي التحويلات', () {
-    final controller = AppController(
-      expenses: sampleExpenses(),
-      transfers: sampleTransfers(),
-    );
+  test('يبدأ التطبيق فارغًا', () {
+    final c = AppController();
+    expect(c.expenses, isEmpty);
+    expect(c.grandTotal, 0);
+  });
 
-    expect(controller.beneficiaries.length, 5);
-    expect(controller.totalExpenses, 9700);
-    expect(controller.totalTransfers, 14700);
-    expect(controller.grandTotal, 24400);
+  test('الإجمالي = إجمالي المنصرف + إجمالي التحويلات', () {
+    final c = _sample();
+    expect(c.totalExpenses, 3800);
+    expect(c.totalTransfers, 5000);
+    expect(c.grandTotal, 8800);
+  });
+
+  test('تسجيل المستفيد والبنك تلقائيًا، ومنع حذف مستفيد لديه منصرفات', () {
+    final c = _sample();
+    expect(c.beneficiaries, ['أحمد', 'محمد']);
+    expect(c.banks, ['بنك مصر']);
+    expect(c.removeBeneficiary('أحمد'), isFalse);
+    expect(c.addBeneficiary('أحمد'), isFalse);
+  });
+
+  test('النسخة الاحتياطية تُستعاد كما هي، ومسح البيانات يُبقي الإعدادات', () {
+    final c = _sample()..setBakeryName('فرن النور');
+    final restored = AppController()..importJson(c.exportJson());
+    expect(restored.grandTotal, 8800);
+    expect(restored.displayName, 'فرن النور');
+
+    restored.clearData();
+    expect(restored.expenses, isEmpty);
+    expect(restored.displayName, 'فرن النور');
+    expect(() => restored.importJson('not json'), throwsFormatException);
   });
 }
