@@ -29,7 +29,7 @@ class StatCard extends StatelessWidget {
     final numberColor = highlighted ? Colors.white : valueColor;
 
     return AppCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       color: highlighted ? AppColors.primary : Colors.white,
       borderColor: highlighted ? AppColors.primary : AppColors.border,
       child: Column(
@@ -40,7 +40,7 @@ class StatCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyLarge?.copyWith(color: labelColor),
+            style: textTheme.bodyMedium?.copyWith(color: labelColor),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -49,7 +49,7 @@ class StatCard extends StatelessWidget {
               TextSpan(
                 text: value,
                 style: textTheme.headlineMedium?.copyWith(
-                  fontSize: 30,
+                  fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: numberColor,
                 ),
@@ -57,7 +57,7 @@ class StatCard extends StatelessWidget {
                   if (unit != null)
                     TextSpan(
                       text: ' $unit',
-                      style: textTheme.bodyMedium?.copyWith(
+                      style: textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: labelColor,
                       ),
