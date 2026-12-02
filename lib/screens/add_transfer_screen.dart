@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/validators.dart';
@@ -17,12 +17,13 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
   final _formKey = GlobalKey<FormState>();
   final _operationController = TextEditingController();
   final _amountController = TextEditingController();
-  String? _bank;
+  final _bankController = TextEditingController();
   DateTime _date = DateTime.now();
 
   @override
   void dispose() {
     _operationController.dispose();
+    _bankController.dispose();
     _amountController.dispose();
     super.dispose();
   }
@@ -33,7 +34,7 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
     AppScope.read(context).addTransfer(
       Transfer(
         operationNumber: _operationController.text.trim(),
-        bank: _bank!,
+        bank: _bankController.text.trim(),
         amount: tryParseAmount(_amountController.text)!,
         date: _date,
       ),
@@ -66,16 +67,16 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
                     kGap,
                     LabeledField(
                       label: 'البنك',
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _bank,
-                        hint: const Text('اختر البنك'),
-                        items: [
-                          for (final bank in kBanks)
-                            DropdownMenuItem(value: bank, child: Text(bank)),
-                        ],
-                        onChanged: (value) => setState(() => _bank = value),
-                        validator: (value) => value == null ? 'اختر البنك' : null,
+                      child: TextFormField(
+                        controller: _bankController,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(hintText: 'اسم البنك'),
+                        validator: validateRequired,
                       ),
+                    ),
+                    SuggestionChips(
+                      items: AppScope.of(context).banks,
+                      onSelected: (bank) => _bankController.text = bank,
                     ),
                     kGap,
                     AmountField(controller: _amountController),

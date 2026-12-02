@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/formatters.dart';
@@ -18,7 +18,7 @@ class HomeScreen extends StatelessWidget {
     return SafeArea(
       child: Column(
         children: [
-          const PageHeader(title: 'إدارة حسابات الأفران'),
+          PageHeader(title: data.displayName),
           Expanded(
             child: ListView(
               padding: kPagePadding,
@@ -39,17 +39,17 @@ class HomeScreen extends StatelessWidget {
                     StatCard(
                       label: 'إجمالي المنصرف',
                       value: formatMoney(data.totalExpenses),
-                      unit: currencySymbol,
+                      unit: data.currency,
                     ),
                     StatCard(
                       label: 'إجمالي التحويلات',
                       value: formatMoney(data.totalTransfers),
-                      unit: currencySymbol,
+                      unit: data.currency,
                     ),
                     StatCard(
                       label: 'الإجمالي',
                       value: formatMoney(data.grandTotal),
-                      unit: currencySymbol,
+                      unit: data.currency,
                       highlighted: true,
                     ),
                   ],
@@ -90,6 +90,11 @@ class _BeneficiariesCard extends StatelessWidget {
                   )),
             ],
           ),
+          if (names.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Text('لا يوجد مستفيدون بعد. أضف أول منصرف من تبويب البيانات.'),
+            ),
           for (final name in names)
             ListTile(
               contentPadding: EdgeInsets.zero,

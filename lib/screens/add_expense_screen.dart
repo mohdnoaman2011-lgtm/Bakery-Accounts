@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/validators.dart';
@@ -63,6 +63,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                         ),
                         validator: validateRequired,
                       ),
+                    ),
+                    SuggestionChips(
+                      items: AppScope.of(context).beneficiaries,
+                      onSelected: (name) => _nameController.text = name,
                     ),
                     kGap,
                     AmountField(controller: _amountController),

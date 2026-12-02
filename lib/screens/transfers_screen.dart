@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/formatters.dart';
-import '../services/pdf_service.dart';
+import '../services/report_service.dart';
 import '../state/app_scope.dart';
 import '../widgets/data_table_card.dart';
 import '../widgets/list_actions.dart';
@@ -13,16 +13,10 @@ import 'add_transfer_screen.dart';
 class TransfersScreen extends StatelessWidget {
   const TransfersScreen({super.key});
 
-  static const _headers = ['رقم العملية', 'البنك', 'المبلغ', 'التاريخ'];
-
   @override
   Widget build(BuildContext context) {
     final data = AppScope.of(context);
-    final rows = [
-      for (final t in data.transfers)
-        ['#${t.operationNumber}', t.bank, formatMoney(t.amount), formatDate(t.date)],
-    ];
-    final total = formatMoneyWithCurrency(data.totalTransfers);
+    final total = formatMoneyWithCurrency(data.totalTransfers, data.currency);
 
     return SafeArea(
       child: Column(
@@ -33,8 +27,8 @@ class TransfersScreen extends StatelessWidget {
               padding: kPagePadding,
               children: [
                 DataTableCard(
-                  headers: _headers,
-                  rows: rows,
+                  headers: ReportService.transferHeaders,
+                  rows: ReportService.transferRows(data),
                   flex: const [9, 13, 10, 10],
                   emphasizedColumn: 2,
                 ),
@@ -46,14 +40,7 @@ class TransfersScreen extends StatelessWidget {
                   onAdd: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const AddTransferScreen()),
                   ),
-                  onExportPdf: () => PdfService.shareTable(
-                    title: 'التحويلات',
-                    fileName: 'transfers',
-                    headers: _headers,
-                    rows: rows,
-                    totalLabel: 'إجمالي التحويلات',
-                    total: total,
-                  ),
+                  onExportPdf: () => ReportService.exportTransfers(data),
                 ),
               ],
             ),
