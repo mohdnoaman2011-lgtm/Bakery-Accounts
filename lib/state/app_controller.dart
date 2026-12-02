@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/beneficiary.dart';
 import '../models/expense.dart';
 import '../models/transfer.dart';
 
@@ -20,7 +21,7 @@ class AppController extends ChangeNotifier {
 
   String _bakeryName = '';
   String _currency = defaultCurrency;
-  final List<String> _beneficiaries = [];
+  final List<Beneficiary> _beneficiaries = [];
   final List<String> _banks = [];
   final List<Expense> _expenses = [];
   final List<Transfer> _transfers = [];
@@ -46,7 +47,8 @@ class AppController extends ChangeNotifier {
   String get bakeryName => _bakeryName;
   String get displayName => _bakeryName.isEmpty ? defaultAppName : _bakeryName;
   String get currency => _currency;
-  List<String> get beneficiaries => List.unmodifiable(_beneficiaries);
+  List<Beneficiary> get beneficiaries => List.unmodifiable(_beneficiaries);
+  List<String> get beneficiaryNames => [for (final b in _beneficiaries) b.name];
   List<String> get banks => List.unmodifiable(_banks);
   List<Expense> get expenses => List.unmodifiable(_expenses);
   List<Transfer> get transfers => List.unmodifiable(_transfers);
@@ -59,6 +61,17 @@ class AppController extends ChangeNotifier {
 
   int expenseCountFor(String beneficiary) =>
       _expenses.where((e) => e.name == beneficiary).length;
+
+  double spentBy(String beneficiary) => _expenses
+      .where((e) => e.name == beneficiary)
+      .fold(0.0, (sum, e) => sum + e.amount);
+
+  /// المتبقي = المبلغ المخصص − ما صُرف له.
+  double remainingFor(Beneficiary b) => b.allocation - spentBy(b.name);
+
+  /// نسبة الصرف من 0 إلى 1 (صفر إذا لم يُحدد مبلغ مخصص).
+  double progressFor(Beneficiary b) =>
+      b.allocation <= 0 ? 0 : (spentBy(b.name) / b.allocation).clamp(0.0, 1.0);
 
   // ---- الإعدادات ----
   void setBakeryName(String value) {
@@ -74,7 +87,7 @@ class AppController extends ChangeNotifier {
   // ---- السجلات ----
   void addExpense(Expense expense) {
     _expenses.insert(0, expense);
-    _registerName(_beneficiaries, expense.name);
+    _registerBeneficiary(expense.name);
     _changed();
   }
 
@@ -85,12 +98,27 @@ class AppController extends ChangeNotifier {
   }
 
   // ---- المستفيدون والبنوك ----
-  bool addBeneficiary(String name) => _addName(_beneficiaries, name);
+  bool addBeneficiary(String raw, {double allocation = 0}) {
+    final name = raw.trim();
+    if (name.isEmpty || _beneficiaries.any((b) => b.name == name)) return false;
+    _beneficiaries.add(Beneficiary(name: name, allocation: allocation));
+    _changed();
+    return true;
+  }
+
+  void setAllocation(String name, double allocation) {
+    final i = _beneficiaries.indexWhere((b) => b.name == name);
+    if (i < 0) return;
+    _beneficiaries[i] = _beneficiaries[i].copyWith(allocation: allocation);
+    _changed();
+  }
 
   /// يرفض الحذف إذا كان للمستفيد منصرفات مسجلة.
   bool removeBeneficiary(String name) {
     if (expenseCountFor(name) > 0) return false;
-    final removed = _beneficiaries.remove(name);
+    final before = _beneficiaries.length;
+    _beneficiaries.removeWhere((b) => b.name == name);
+    final removed = _beneficiaries.length < before;
     if (removed) _changed();
     return removed;
   }
@@ -132,6 +160,13 @@ class AppController extends ChangeNotifier {
     return true;
   }
 
+  void _registerBeneficiary(String raw) {
+    final name = raw.trim();
+    if (name.isNotEmpty && !_beneficiaries.any((b) => b.name == name)) {
+      _beneficiaries.add(Beneficiary(name: name));
+    }
+  }
+
   void _registerName(List<String> list, String raw) {
     final name = raw.trim();
     if (name.isNotEmpty && !list.contains(name)) list.add(name);
@@ -146,7 +181,7 @@ class AppController extends ChangeNotifier {
         'version': 1,
         'bakeryName': _bakeryName,
         'currency': _currency,
-        'beneficiaries': _beneficiaries,
+        'beneficiaries': [for (final b in _beneficiaries) b.toJson()],
         'banks': _banks,
         'expenses': [for (final e in _expenses) e.toJson()],
         'transfers': [for (final t in _transfers) t.toJson()],
@@ -163,7 +198,11 @@ class AppController extends ChangeNotifier {
         Transfer.fromJson(t as Map<String, dynamic>),
     ];
     final beneficiaries = [
-      for (final b in json['beneficiaries'] as List? ?? const []) b as String,
+      for (final b in json['beneficiaries'] as List? ?? const [])
+        // نسخ قديمة كانت تحفظ الاسم فقط.
+        b is String
+            ? Beneficiary(name: b)
+            : Beneficiary.fromJson(b as Map<String, dynamic>),
     ];
     final banks = [
       for (final b in json['banks'] as List? ?? const []) b as String,
