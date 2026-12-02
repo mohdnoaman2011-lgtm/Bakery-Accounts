@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../core/validators.dart';
+import '../state/app_scope.dart';
 
 class LabeledField extends StatelessWidget {
   const LabeledField({super.key, required this.label, required this.child});
@@ -37,13 +38,14 @@ class AmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currency = AppScope.of(context).currency;
     return LabeledField(
       label: 'المبلغ',
       child: TextFormField(
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-        decoration: const InputDecoration(hintText: '0.00', suffixText: currencySymbol),
+        decoration: InputDecoration(hintText: '0.00', suffixText: currency),
         validator: validateAmount,
       ),
     );
@@ -101,6 +103,30 @@ class FormActions extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('إلغاء'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// أسماء محفوظة للاختيار السريع بدل الكتابة.
+class SuggestionChips extends StatelessWidget {
+  const SuggestionChips({super.key, required this.items, required this.onSelected});
+
+  final List<String> items;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final item in items)
+            ActionChip(label: Text(item), onPressed: () => onSelected(item)),
         ],
       ),
     );
