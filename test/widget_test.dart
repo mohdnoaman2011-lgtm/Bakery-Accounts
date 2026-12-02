@@ -47,6 +47,16 @@ void main() {
     expect(c.progressFor(c.beneficiaries.last), 0);
   });
 
+  test('إعادة تسمية المستفيد تنقل منصرفاته، وحذفه مع المنصرفات', () {
+    final c = _sample();
+    expect(c.renameBeneficiary('أحمد', 'أحمد علي'), isTrue);
+    expect(c.expenseCountFor('أحمد علي'), 1);
+    expect(c.renameBeneficiary('أحمد علي', 'محمد'), isFalse);
+    expect(c.removeBeneficiary('أحمد علي', withExpenses: true), isTrue);
+    expect(c.totalExpenses, 2300);
+    expect(c.beneficiaryNames, ['محمد']);
+  });
+
   test('النسخة الاحتياطية تُستعاد كما هي، ومسح البيانات يُبقي الإعدادات', () {
     final c = _sample()..setBakeryName('فرن النور');
     final restored = AppController()..importJson(c.exportJson());
