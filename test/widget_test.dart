@@ -33,10 +33,18 @@ void main() {
 
   test('تسجيل المستفيد والبنك تلقائيًا، ومنع حذف مستفيد لديه منصرفات', () {
     final c = _sample();
-    expect(c.beneficiaries, ['أحمد', 'محمد']);
+    expect(c.beneficiaryNames, ['أحمد', 'محمد']);
     expect(c.banks, ['بنك مصر']);
     expect(c.removeBeneficiary('أحمد'), isFalse);
     expect(c.addBeneficiary('أحمد'), isFalse);
+  });
+
+  test('المتبقي ونسبة الصرف للمستفيد', () {
+    final c = _sample()..setAllocation('أحمد', 12000);
+    final b = c.beneficiaries.first;
+    expect(c.remainingFor(b), 10500);
+    expect(c.progressFor(b), closeTo(0.125, 0.0001));
+    expect(c.progressFor(c.beneficiaries.last), 0);
   });
 
   test('النسخة الاحتياطية تُستعاد كما هي، ومسح البيانات يُبقي الإعدادات', () {
