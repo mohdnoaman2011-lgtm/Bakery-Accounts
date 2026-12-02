@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../core/theme.dart';
+import 'app_card.dart';
+
+/// جدول بسيط داخل بطاقة: صف عناوين ثم صفوف البيانات.
+class DataTableCard extends StatelessWidget {
+  const DataTableCard({
+    super.key,
+    required this.headers,
+    required this.rows,
+    required this.flex,
+    this.emphasizedColumn,
+  }) : assert(headers.length == flex.length);
+
+  final List<String> headers;
+  final List<List<String>> rows;
+
+  /// نسبة عرض كل عمود.
+  final List<int> flex;
+
+  /// عمود يُعرض بخط عريض (مثل المبلغ).
+  final int? emphasizedColumn;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final headerStyle = textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      color: AppColors.wheatDark,
+    );
+    final cellStyle = textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          _Line(cells: headers, flex: flex, style: headerStyle, color: AppColors.wheat),
+          if (rows.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('لا توجد بيانات'),
+            ),
+          for (final row in rows)
+            _Line(
+              cells: row,
+              flex: flex,
+              style: cellStyle,
+              showDivider: true,
+              emphasizedColumn: emphasizedColumn,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({
+    required this.cells,
+    required this.flex,
+    required this.style,
+    this.color,
+    this.showDivider = false,
+    this.emphasizedColumn,
+  });
+
+  final List<String> cells;
+  final List<int> flex;
+  final TextStyle? style;
+  final Color? color;
+  final bool showDivider;
+  final int? emphasizedColumn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: color,
+        border: showDivider
+            ? const Border(top: BorderSide(color: AppColors.divider))
+            : null,
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < cells.length; i++)
+            Expanded(
+              flex: flex[i],
+              child: Text(
+                cells[i],
+                style: i == emphasizedColumn
+                    ? style?.copyWith(fontWeight: FontWeight.w800)
+                    : style,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
