@@ -113,9 +113,29 @@ class AppController extends ChangeNotifier {
     _changed();
   }
 
-  /// يرفض الحذف إذا كان للمستفيد منصرفات مسجلة.
-  bool removeBeneficiary(String name) {
-    if (expenseCountFor(name) > 0) return false;
+  /// يغيّر اسم المستفيد وينقل منصرفاته إلى الاسم الجديد.
+  /// يعيد false إذا كان الاسم فارغًا أو مستخدمًا لمستفيد آخر.
+  bool renameBeneficiary(String oldName, String raw) {
+    final name = raw.trim();
+    final i = _beneficiaries.indexWhere((b) => b.name == oldName);
+    if (i < 0 || name.isEmpty) return false;
+    if (name != oldName && _beneficiaries.any((b) => b.name == name)) return false;
+
+    _beneficiaries[i] = Beneficiary(name: name, allocation: _beneficiaries[i].allocation);
+    for (var j = 0; j < _expenses.length; j++) {
+      final e = _expenses[j];
+      if (e.name == oldName) {
+        _expenses[j] = Expense(name: name, amount: e.amount, date: e.date);
+      }
+    }
+    _changed();
+    return true;
+  }
+
+  /// يرفض الحذف إذا كان للمستفيد منصرفات، إلا إذا طُلب حذفها معه.
+  bool removeBeneficiary(String name, {bool withExpenses = false}) {
+    if (expenseCountFor(name) > 0 && !withExpenses) return false;
+    _expenses.removeWhere((e) => e.name == name);
     final before = _beneficiaries.length;
     _beneficiaries.removeWhere((b) => b.name == name);
     final removed = _beneficiaries.length < before;
