@@ -1,0 +1,75 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+
+/// يولّد تقرير PDF عربي (RTL) من جدول ويشاركه/يحفظه.
+abstract final class PdfService {
+  static Future<void> shareTable({
+    required String title,
+    required String fileName,
+    required List<String> headers,
+    required List<List<String>> rows,
+    required String totalLabel,
+    required String total,
+  }) async {
+    final doc = await _build(
+      title: title,
+      headers: headers,
+      rows: rows,
+      totalLabel: totalLabel,
+      total: total,
+    );
+    await Printing.sharePdf(bytes: await doc.save(), filename: '$fileName.pdf');
+  }
+
+  static Future<pw.Document> _build({
+    required String title,
+    required List<String> headers,
+    required List<List<String>> rows,
+    required String totalLabel,
+    required String total,
+  }) async {
+    final regular = await _loadFont('assets/fonts/Cairo-Regular.ttf');
+    final bold = await _loadFont('assets/fonts/Cairo-Bold.ttf');
+    final doc = pw.Document(theme: pw.ThemeData.withFont(base: regular, bold: bold));
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        textDirection: pw.TextDirection.rtl,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          pw.Text(
+            title,
+            style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 16),
+          pw.TableHelper.fromTextArray(
+            headers: headers,
+            data: rows,
+            cellAlignment: pw.Alignment.centerRight,
+            headerAlignment: pw.Alignment.centerRight,
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColor.fromInt(0xFFF3E3CC),
+            ),
+            cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          ),
+          pw.SizedBox(height: 16),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(totalLabel, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              pw.Text(total, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+            ],
+          ),
+        ],
+      ),
+    );
+    return doc;
+  }
+
+  static Future<pw.Font> _loadFont(String asset) async =>
+      pw.Font.ttf(await rootBundle.load(asset));
+}
