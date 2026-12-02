@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/theme.dart';
+import '../services/backup_service.dart';
 import '../services/report_service.dart';
 import '../state/app_controller.dart';
 import '../state/app_scope.dart';
@@ -66,35 +66,45 @@ class SettingsScreen extends StatelessWidget {
       context,
       title: 'نسخة احتياطية',
       options: const [
-        _SheetOption(value: 'copy', label: 'نسخ البيانات إلى الحافظة', icon: Icons.copy_outlined),
-        _SheetOption(value: 'restore', label: 'استعادة من الحافظة', icon: Icons.restore),
+        _SheetOption(value: 'save', label: 'حفظ نسخة على الهاتف', icon: Icons.save_alt),
+        _SheetOption(value: 'restore', label: 'استعادة من الهاتف', icon: Icons.folder_open_outlined),
       ],
     );
     if (choice == null || !context.mounted) return;
 
-    if (choice == 'copy') {
-      await Clipboard.setData(ClipboardData(text: data.exportJson()));
-      if (context.mounted) {
-        showSnack(context, 'تم النسخ. الصقه في ملاحظة أو رسالة للاحتفاظ به.');
+    if (choice == 'save') {
+      try {
+        final saved = await BackupService.saveToDevice(data.exportJson());
+        if (saved && context.mounted) showSnack(context, 'تم حفظ النسخة الاحتياطية');
+      } catch (_) {
+        if (context.mounted) showSnack(context, 'تعذر حفظ الملف');
       }
       return;
     }
 
+    final String? content;
+    try {
+      content = await BackupService.pickFromDevice();
+    } catch (_) {
+      if (context.mounted) showSnack(context, 'تعذر قراءة الملف');
+      return;
+    }
+    if (content == null || !context.mounted) return;
+
     final confirmed = await confirmDialog(
       context,
       title: 'استعادة البيانات؟',
-      message: 'سيتم استبدال كل البيانات الحالية بالنسخة الموجودة في الحافظة.',
+      message: 'سيتم استبدال كل البيانات الحالية بمحتوى الملف المختار.',
       confirmLabel: 'استعادة',
       destructive: true,
     );
     if (!confirmed) return;
 
-    final clip = await Clipboard.getData(Clipboard.kTextPlain);
     try {
-      data.importJson(clip?.text ?? '');
+      data.importJson(content);
       if (context.mounted) showSnack(context, 'تمت استعادة البيانات');
     } on FormatException {
-      if (context.mounted) showSnack(context, 'الحافظة لا تحتوي على نسخة احتياطية صالحة');
+      if (context.mounted) showSnack(context, 'الملف ليس نسخة احتياطية صالحة');
     }
   }
 

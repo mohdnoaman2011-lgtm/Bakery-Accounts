@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
-import '../models/beneficiary.dart';
 import '../state/app_scope.dart';
 import '../widgets/app_card.dart';
 import '../widgets/beneficiary_tile.dart';
 import '../widgets/dialogs.dart';
+import 'beneficiary_edit_screen.dart';
 
 enum NameListKind {
   beneficiaries('المستفيدون', 'اسم المستفيد', 'لا يوجد مستفيدون بعد'),
@@ -46,51 +46,8 @@ class NameListScreen extends StatelessWidget {
     if (!added && context.mounted) showSnack(context, 'الاسم موجود بالفعل');
   }
 
-  Future<void> _beneficiaryActions(BuildContext context, Beneficiary b) async {
+  Future<void> _removeBank(BuildContext context, String name) async {
     final data = AppScope.read(context);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: const Text('تعديل المبلغ المخصص'),
-              onTap: () => Navigator.of(ctx).pop('edit'),
-            ),
-            ListTile(
-              leading: Icon(Icons.delete_outline, color: Theme.of(ctx).colorScheme.error),
-              title: const Text('حذف المستفيد'),
-              onTap: () => Navigator.of(ctx).pop('delete'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (choice == null || !context.mounted) return;
-
-    if (choice == 'delete') {
-      await _remove(context, b.name);
-      return;
-    }
-    final input = await showBeneficiaryDialog(
-      context,
-      title: 'تعديل المبلغ المخصص',
-      initialName: b.name,
-      initialAllocation: b.allocation,
-      nameEditable: false,
-    );
-    if (input != null) data.setAllocation(b.name, input.allocation);
-  }
-
-  Future<void> _remove(BuildContext context, String name) async {
-    final data = AppScope.read(context);
-    if (_isBeneficiaries && data.expenseCountFor(name) > 0) {
-      showSnack(context, 'لا يمكن حذف مستفيد لديه منصرفات مسجلة');
-      return;
-    }
     final confirmed = await confirmDialog(
       context,
       title: 'حذف "$name"؟',
@@ -98,13 +55,7 @@ class NameListScreen extends StatelessWidget {
       confirmLabel: 'حذف',
       destructive: true,
     );
-    if (!confirmed) return;
-
-    if (_isBeneficiaries) {
-      data.removeBeneficiary(name);
-    } else {
-      data.removeBank(name);
-    }
+    if (confirmed) data.removeBank(name);
   }
 
   @override
@@ -136,7 +87,11 @@ class NameListScreen extends StatelessWidget {
                     rank: i + 1,
                     name: b.name,
                     remaining: data.remainingFor(b),
-                    onTap: () => _beneficiaryActions(context, b),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => BeneficiaryEditScreen(name: b.name),
+                      ),
+                    ),
                   );
                 }
                 final name = banks[i];
@@ -148,7 +103,7 @@ class NameListScreen extends StatelessWidget {
                     trailing: IconButton(
                       tooltip: 'حذف',
                       icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _remove(context, name),
+                      onPressed: () => _removeBank(context, name),
                     ),
                   ),
                 );

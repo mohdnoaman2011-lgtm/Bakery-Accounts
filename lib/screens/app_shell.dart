@@ -37,7 +37,7 @@ class _AppShellState extends State<AppShell> {
           ),
           NavigationDestination(
             icon: Icon(Icons.format_list_bulleted),
-            label: 'البيانات',
+            label: 'المنصرفات',
           ),
           NavigationDestination(
             icon: Icon(Icons.swap_horiz),
