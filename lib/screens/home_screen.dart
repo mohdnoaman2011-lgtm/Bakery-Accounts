@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
+import '../state/app_controller.dart';
 import '../state/app_scope.dart';
-import '../widgets/app_card.dart';
+import '../widgets/beneficiary_tile.dart';
 import '../widgets/page_header.dart';
 import '../widgets/stat_card.dart';
 
@@ -29,12 +30,11 @@ class HomeScreen extends StatelessWidget {
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.4,
+                  childAspectRatio: 1.6,
                   children: [
                     StatCard(
                       label: 'عدد المستفيدين',
                       value: '${data.beneficiaries.length}',
-                      unit: 'مستفيد',
                     ),
                     StatCard(
                       label: 'إجمالي المنصرف',
@@ -55,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 kGap,
-                _BeneficiariesCard(names: data.beneficiaries),
+                _BeneficiariesSection(data: data),
               ],
             ),
           ),
@@ -65,48 +65,47 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _BeneficiariesCard extends StatelessWidget {
-  const _BeneficiariesCard({required this.names});
+class _BeneficiariesSection extends StatelessWidget {
+  const _BeneficiariesSection({required this.data});
 
-  final List<String> names;
+  final AppController data;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final items = data.beneficiaries;
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('المستفيدون',
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-              Text('${names.length} أسماء',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.secondary,
-                    fontWeight: FontWeight.w600,
-                  )),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('المستفيدون',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text('${items.length} أسماء',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                )),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('لا يوجد مستفيدون بعد. أضفهم من الإعدادات ← المستفيدون.'),
           ),
-          if (names.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('لا يوجد مستفيدون بعد. أضف أول منصرف من تبويب البيانات.'),
+        for (var i = 0; i < items.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: BeneficiaryTile(
+              rank: i + 1,
+              name: items[i].name,
+              remaining: data.remainingFor(items[i]),
             ),
-          for (final name in names)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: AppColors.wheat,
-                foregroundColor: AppColors.wheatDark,
-                child: Text(name[0], style: const TextStyle(fontWeight: FontWeight.w800)),
-              ),
-              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

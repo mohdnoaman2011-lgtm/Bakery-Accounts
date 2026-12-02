@@ -4,6 +4,7 @@ import '../core/constants.dart';
 import '../core/validators.dart';
 import '../models/transfer.dart';
 import '../state/app_scope.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/form_widgets.dart';
 
 class AddTransferScreen extends StatefulWidget {
@@ -14,18 +15,46 @@ class AddTransferScreen extends StatefulWidget {
 }
 
 class _AddTransferScreenState extends State<AddTransferScreen> {
+  static const _addNewBank = '__add_new_bank__';
+
   final _formKey = GlobalKey<FormState>();
   final _operationController = TextEditingController();
   final _amountController = TextEditingController();
-  final _bankController = TextEditingController();
+  String? _bank;
   DateTime _date = DateTime.now();
+
+  /// يتغير عند كل اختيار ليُعاد بناء القائمة بالقيمة الصحيحة.
+  int _bankFieldVersion = 0;
 
   @override
   void dispose() {
     _operationController.dispose();
-    _bankController.dispose();
     _amountController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onBankChanged(String? value) async {
+    if (value != _addNewBank) {
+      setState(() {
+        _bank = value;
+        _bankFieldVersion++;
+      });
+      return;
+    }
+
+    final data = AppScope.read(context);
+    final name = await showTextInputDialog(
+      context,
+      title: 'إضافة بنك',
+      hint: 'اسم البنك',
+    );
+    if (!mounted) return;
+
+    if (name != null && name.isNotEmpty) {
+      data.addBank(name); // إن كان موجودًا مسبقًا يُكتفى باختياره
+      _bank = name;
+    }
+    setState(() => _bankFieldVersion++);
   }
 
   void _save() {
@@ -34,7 +63,7 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
     AppScope.read(context).addTransfer(
       Transfer(
         operationNumber: _operationController.text.trim(),
-        bank: _bankController.text.trim(),
+        bank: _bank!,
         amount: tryParseAmount(_amountController.text)!,
         date: _date,
       ),
@@ -44,6 +73,8 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final banks = AppScope.of(context).banks;
+
     return Scaffold(
       appBar: AppBar(title: const Text('إضافة تحويل')),
       body: SafeArea(
@@ -67,16 +98,28 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
                     kGap,
                     LabeledField(
                       label: 'البنك',
-                      child: TextFormField(
-                        controller: _bankController,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(hintText: 'اسم البنك'),
-                        validator: validateRequired,
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey(_bankFieldVersion),
+                        initialValue: banks.contains(_bank) ? _bank : null,
+                        isExpanded: true,
+                        hint: const Text('اختر البنك'),
+                        items: [
+                          for (final bank in banks)
+                            DropdownMenuItem(value: bank, child: Text(bank)),
+                          const DropdownMenuItem(
+                            value: _addNewBank,
+                            child: Row(
+                              children: [
+                                Icon(Icons.add, size: 20),
+                                SizedBox(width: 8),
+                                Text('إضافة بنك جديد'),
+                              ],
+                            ),
+                          ),
+                        ],
+                        onChanged: _onBankChanged,
+                        validator: (_) => _bank == null ? 'اختر البنك' : null,
                       ),
-                    ),
-                    SuggestionChips(
-                      items: AppScope.of(context).banks,
-                      onSelected: (bank) => _bankController.text = bank,
                     ),
                     kGap,
                     AmountField(controller: _amountController),

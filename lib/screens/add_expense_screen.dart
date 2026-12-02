@@ -65,7 +65,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                       ),
                     ),
                     SuggestionChips(
-                      items: AppScope.of(context).beneficiaries,
+                      items: AppScope.of(context).beneficiaryNames,
                       onSelected: (name) => _nameController.text = name,
                     ),
                     kGap,
