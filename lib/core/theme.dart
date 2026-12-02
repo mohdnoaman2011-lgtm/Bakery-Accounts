@@ -5,6 +5,7 @@ const appFontFamily = 'Cairo';
 abstract final class AppColors {
   static const primary = Color(0xFFB4551D);
   static const secondary = Color(0xFF1F6F5C);
+  static const danger = Color(0xFFB23A26);
   static const background = Color(0xFFFBF6EE);
   static const ink = Color(0xFF2B1D12);
   static const muted = Color(0xFF6B5744);
