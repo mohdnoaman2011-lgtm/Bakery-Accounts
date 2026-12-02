@@ -1,4 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../core/validators.dart';
 
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
@@ -97,4 +100,110 @@ Future<bool> confirmDialog(
     ),
   );
   return result ?? false;
+}
+
+class BeneficiaryInput {
+  const BeneficiaryInput(this.name, this.allocation);
+
+  final String name;
+  final double allocation;
+}
+
+/// نافذة إضافة/تعديل مستفيد (الاسم + المبلغ المخصص).
+Future<BeneficiaryInput?> showBeneficiaryDialog(
+  BuildContext context, {
+  required String title,
+  String initialName = '',
+  double initialAllocation = 0,
+  bool nameEditable = true,
+}) {
+  return showDialog<BeneficiaryInput>(
+    context: context,
+    builder: (_) => _BeneficiaryDialog(
+      title: title,
+      initialName: initialName,
+      initialAllocation: initialAllocation,
+      nameEditable: nameEditable,
+    ),
+  );
+}
+
+class _BeneficiaryDialog extends StatefulWidget {
+  const _BeneficiaryDialog({
+    required this.title,
+    required this.initialName,
+    required this.initialAllocation,
+    required this.nameEditable,
+  });
+
+  final String title;
+  final String initialName;
+  final double initialAllocation;
+  final bool nameEditable;
+
+  @override
+  State<_BeneficiaryDialog> createState() => _BeneficiaryDialogState();
+}
+
+class _BeneficiaryDialogState extends State<_BeneficiaryDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.initialName);
+  late final _allocation = TextEditingController(
+    text: widget.initialAllocation > 0 ? _plain(widget.initialAllocation) : '',
+  );
+
+  static String _plain(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _allocation.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(
+      BeneficiaryInput(_name.text.trim(), tryParseAmount(_allocation.text) ?? 0),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _name,
+              enabled: widget.nameEditable,
+              autofocus: widget.nameEditable,
+              decoration: const InputDecoration(labelText: 'اسم المستفيد'),
+              validator: validateRequired,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _allocation,
+              autofocus: !widget.nameEditable,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+              decoration: const InputDecoration(labelText: 'المبلغ المخصص'),
+              validator: (v) => (v == null || v.trim().isEmpty) ? null : validateAmount(v),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('حفظ')),
+      ],
+    );
+  }
 }

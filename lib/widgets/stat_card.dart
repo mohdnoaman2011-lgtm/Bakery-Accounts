@@ -3,56 +3,67 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import 'app_card.dart';
 
+/// بطاقة إحصائية: العنوان في الأعلى والقيمة الكبيرة في الأسفل.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
     required this.label,
     required this.value,
-    required this.unit,
+    this.unit,
+    this.valueColor = AppColors.ink,
     this.highlighted = false,
   });
 
   final String label;
   final String value;
-  final String unit;
+  final String? unit;
+  final Color valueColor;
+
+  /// بطاقة بخلفية خضراء ونص أبيض (للإجمالي).
   final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final labelColor = highlighted ? const Color(0xFFFFF1E3) : AppColors.muted;
+    final numberColor = highlighted ? Colors.white : valueColor;
 
     return AppCard(
+      padding: const EdgeInsets.all(16),
       color: highlighted ? AppColors.primary : Colors.white,
       borderColor: highlighted ? AppColors.primary : AppColors.border,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: textTheme.bodyMedium?.copyWith(
-              color: labelColor,
-              fontWeight: FontWeight.w600,
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodyLarge?.copyWith(color: labelColor),
           ),
-          const SizedBox(height: 4),
-          Text.rich(
-            TextSpan(
-              text: value,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: highlighted ? Colors.white : AppColors.ink,
-              ),
-              children: [
-                TextSpan(
-                  text: ' $unit',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: labelColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text.rich(
+              TextSpan(
+                text: value,
+                style: textTheme.headlineMedium?.copyWith(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  color: numberColor,
                 ),
-              ],
+                children: [
+                  if (unit != null)
+                    TextSpan(
+                      text: ' $unit',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: labelColor,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
