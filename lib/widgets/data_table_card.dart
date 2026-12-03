@@ -11,6 +11,7 @@ class DataTableCard extends StatelessWidget {
     required this.rows,
     required this.flex,
     this.emphasizedColumn,
+    this.onRowTap,
   }) : assert(headers.length == flex.length);
 
   final List<String> headers;
@@ -21,6 +22,9 @@ class DataTableCard extends StatelessWidget {
 
   /// عمود يُعرض بخط عريض (مثل المبلغ).
   final int? emphasizedColumn;
+
+  /// عند الضغط على صف (فهرسه ضمن [rows]).
+  final ValueChanged<int>? onRowTap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,23 +37,27 @@ class DataTableCard extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          _Line(cells: headers, flex: flex, style: headerStyle, color: AppColors.wheat),
-          if (rows.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('لا توجد بيانات'),
-            ),
-          for (final row in rows)
-            _Line(
-              cells: row,
-              flex: flex,
-              style: cellStyle,
-              showDivider: true,
-              emphasizedColumn: emphasizedColumn,
-            ),
-        ],
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            _Line(cells: headers, flex: flex, style: headerStyle, color: AppColors.wheat),
+            if (rows.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('لا توجد بيانات'),
+              ),
+            for (var i = 0; i < rows.length; i++)
+              _Line(
+                cells: rows[i],
+                flex: flex,
+                style: cellStyle,
+                showDivider: true,
+                emphasizedColumn: emphasizedColumn,
+                onTap: onRowTap == null ? null : () => onRowTap!(i),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -63,6 +71,7 @@ class _Line extends StatelessWidget {
     this.color,
     this.showDivider = false,
     this.emphasizedColumn,
+    this.onTap,
   });
 
   final List<String> cells;
@@ -71,30 +80,34 @@ class _Line extends StatelessWidget {
   final Color? color;
   final bool showDivider;
   final int? emphasizedColumn;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: color,
-        border: showDivider
-            ? const Border(top: BorderSide(color: AppColors.divider))
-            : null,
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < cells.length; i++)
-            Expanded(
-              flex: flex[i],
-              child: Text(
-                cells[i],
-                style: i == emphasizedColumn
-                    ? style?.copyWith(fontWeight: FontWeight.w800)
-                    : style,
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: color,
+          border: showDivider
+              ? const Border(top: BorderSide(color: AppColors.divider))
+              : null,
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < cells.length; i++)
+              Expanded(
+                flex: flex[i],
+                child: Text(
+                  cells[i],
+                  style: i == emphasizedColumn
+                      ? style?.copyWith(fontWeight: FontWeight.w800)
+                      : style,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
