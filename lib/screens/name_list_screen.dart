@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import '../models/beneficiary.dart';
 import '../state/app_scope.dart';
 import '../widgets/app_card.dart';
 import '../widgets/beneficiary_tile.dart';
 import '../widgets/dialogs.dart';
-import 'beneficiary_edit_screen.dart';
 
 enum NameListKind {
   beneficiaries('المستفيدون', 'اسم المستفيد', 'لا يوجد مستفيدون بعد'),
@@ -44,6 +44,57 @@ class NameListScreen extends StatelessWidget {
       added = data.addBank(name);
     }
     if (!added && context.mounted) showSnack(context, 'الاسم موجود بالفعل');
+  }
+
+  /// تعديل المبلغ المخصص أو حذف المستفيد (من الإعدادات).
+  Future<void> _beneficiaryActions(BuildContext context, Beneficiary b) async {
+    final data = AppScope.read(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('تعديل المبلغ المخصص'),
+              onTap: () => Navigator.of(ctx).pop('edit'),
+            ),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(ctx).colorScheme.error),
+              title: const Text('حذف المستفيد'),
+              onTap: () => Navigator.of(ctx).pop('delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+
+    if (choice == 'edit') {
+      final input = await showBeneficiaryDialog(
+        context,
+        title: 'تعديل المبلغ المخصص',
+        initialName: b.name,
+        initialAllocation: b.allocation,
+        nameEditable: false,
+      );
+      if (input != null) data.setAllocation(b.name, input.allocation);
+      return;
+    }
+
+    final count = data.expenseCountFor(b.name);
+    final confirmed = await confirmDialog(
+      context,
+      title: 'حذف "${b.name}"؟',
+      message: count > 0
+          ? 'لديه $count منصرفات مسجلة وسيتم حذفها أيضًا. لا يمكن التراجع.'
+          : 'سيتم حذفه من القائمة.',
+      confirmLabel: 'حذف',
+      destructive: true,
+    );
+    if (confirmed) data.removeBeneficiary(b.name, withExpenses: true);
   }
 
   Future<void> _removeBank(BuildContext context, String name) async {
@@ -87,11 +138,7 @@ class NameListScreen extends StatelessWidget {
                     rank: i + 1,
                     name: b.name,
                     remaining: data.remainingFor(b),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => BeneficiaryEditScreen(name: b.name),
-                      ),
-                    ),
+                    onTap: () => _beneficiaryActions(context, b),
                   );
                 }
                 final name = banks[i];

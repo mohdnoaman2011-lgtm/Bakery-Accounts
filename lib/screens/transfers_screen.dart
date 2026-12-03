@@ -31,6 +31,11 @@ class TransfersScreen extends StatelessWidget {
                   rows: ReportService.transferRows(data),
                   flex: const [9, 13, 10, 10],
                   emphasizedColumn: 2,
+                  onRowTap: (i) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AddTransferScreen(transfer: data.transfers[i]),
+                    ),
+                  ),
                 ),
                 kGap,
                 TotalBar(label: 'إجمالي التحويلات', value: total),

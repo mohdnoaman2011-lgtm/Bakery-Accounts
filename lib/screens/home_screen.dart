@@ -8,7 +8,7 @@ import '../state/app_scope.dart';
 import '../widgets/beneficiary_tile.dart';
 import '../widgets/page_header.dart';
 import '../widgets/stat_card.dart';
-import 'beneficiary_edit_screen.dart';
+import 'beneficiary_flow.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -104,11 +104,7 @@ class _BeneficiariesSection extends StatelessWidget {
               rank: i + 1,
               name: items[i].name,
               remaining: data.remainingFor(items[i]),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => BeneficiaryEditScreen(name: items[i].name),
-                ),
-              ),
+              onTap: () => openBeneficiaryExpense(context, items[i].name),
             ),
           ),
       ],
