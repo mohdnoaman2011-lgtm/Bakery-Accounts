@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
-import 'screens/app_shell.dart';
+import 'screens/splash_screen.dart';
 import 'state/app_controller.dart';
 import 'state/app_scope.dart';
 
@@ -26,7 +26,7 @@ class BakeryApp extends StatelessWidget {
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const AppShell(),
+        home: const SplashScreen(),
       ),
     );
   }
