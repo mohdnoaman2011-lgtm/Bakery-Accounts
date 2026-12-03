@@ -91,6 +91,30 @@ class AppController extends ChangeNotifier {
     _changed();
   }
 
+  void updateExpense(Expense old, Expense updated) {
+    final i = _expenses.indexOf(old);
+    if (i < 0) return;
+    _expenses[i] = updated;
+    _registerBeneficiary(updated.name);
+    _changed();
+  }
+
+  void updateTransfer(Transfer old, Transfer updated) {
+    final i = _transfers.indexOf(old);
+    if (i < 0) return;
+    _transfers[i] = updated;
+    _registerName(_banks, updated.bank);
+    _changed();
+  }
+
+  void removeTransfer(Transfer transfer) {
+    if (_transfers.remove(transfer)) _changed();
+  }
+
+  void removeExpense(Expense expense) {
+    if (_expenses.remove(expense)) _changed();
+  }
+
   void addTransfer(Transfer transfer) {
     _transfers.insert(0, transfer);
     _registerName(_banks, transfer.bank);
@@ -111,25 +135,6 @@ class AppController extends ChangeNotifier {
     if (i < 0) return;
     _beneficiaries[i] = _beneficiaries[i].copyWith(allocation: allocation);
     _changed();
-  }
-
-  /// يغيّر اسم المستفيد وينقل منصرفاته إلى الاسم الجديد.
-  /// يعيد false إذا كان الاسم فارغًا أو مستخدمًا لمستفيد آخر.
-  bool renameBeneficiary(String oldName, String raw) {
-    final name = raw.trim();
-    final i = _beneficiaries.indexWhere((b) => b.name == oldName);
-    if (i < 0 || name.isEmpty) return false;
-    if (name != oldName && _beneficiaries.any((b) => b.name == name)) return false;
-
-    _beneficiaries[i] = Beneficiary(name: name, allocation: _beneficiaries[i].allocation);
-    for (var j = 0; j < _expenses.length; j++) {
-      final e = _expenses[j];
-      if (e.name == oldName) {
-        _expenses[j] = Expense(name: name, amount: e.amount, date: e.date);
-      }
-    }
-    _changed();
-    return true;
   }
 
   /// يرفض الحذف إذا كان للمستفيد منصرفات، إلا إذا طُلب حذفها معه.
