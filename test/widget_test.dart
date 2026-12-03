@@ -47,14 +47,26 @@ void main() {
     expect(c.progressFor(c.beneficiaries.last), 0);
   });
 
-  test('إعادة تسمية المستفيد تنقل منصرفاته، وحذفه مع المنصرفات', () {
+  test('تعديل المنصرف وحذفه', () {
     final c = _sample();
-    expect(c.renameBeneficiary('أحمد', 'أحمد علي'), isTrue);
-    expect(c.expenseCountFor('أحمد علي'), 1);
-    expect(c.renameBeneficiary('أحمد علي', 'محمد'), isFalse);
-    expect(c.removeBeneficiary('أحمد علي', withExpenses: true), isTrue);
-    expect(c.totalExpenses, 2300);
-    expect(c.beneficiaryNames, ['محمد']);
+    final old = c.expenses.first;
+    c.updateExpense(old, Expense(name: old.name, amount: 1000, date: old.date));
+    expect(c.totalExpenses, 2500);
+    c.removeExpense(c.expenses.first);
+    expect(c.totalExpenses, 1500);
+  });
+
+  test('تعديل التحويل وحذفه', () {
+    final c = _sample();
+    final old = c.transfers.first;
+    c.updateTransfer(
+      old,
+      Transfer(operationNumber: '2', bank: 'بنك الخرطوم', amount: 4000, date: old.date),
+    );
+    expect(c.totalTransfers, 4000);
+    expect(c.banks, contains('بنك الخرطوم'));
+    c.removeTransfer(c.transfers.first);
+    expect(c.totalTransfers, 0);
   });
 
   test('النسخة الاحتياطية تُستعاد كما هي، ومسح البيانات يُبقي الإعدادات', () {
