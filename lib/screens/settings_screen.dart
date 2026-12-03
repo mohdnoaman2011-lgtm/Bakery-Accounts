@@ -158,12 +158,6 @@ class SettingsScreen extends StatelessWidget {
                 kGap,
                 _Group(title: 'إدارة', tiles: [
                   _Tile(
-                    icon: Icons.groups_outlined,
-                    title: 'المستفيدون',
-                    value: '${data.beneficiaries.length}',
-                    onTap: () => _open(context, NameListKind.beneficiaries),
-                  ),
-                  _Tile(
                     icon: Icons.account_balance_outlined,
                     title: 'البنوك',
                     value: '${data.banks.length}',
