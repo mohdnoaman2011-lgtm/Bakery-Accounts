@@ -8,7 +8,7 @@ import 'package:printing/printing.dart';
 /// الأعمدة (و[columnFlex] نسب عرضها) تُمرَّر بترتيب القراءة العربي (من اليمين إلى اليسار)،
 /// وتُعكس داخليًا لأن جدول مكتبة pdf يرسم الأعمدة من اليسار إلى اليمين.
 ///
-/// الخط: نسخة مصغّرة من DejaVu Sans (assets/fonts/PdfArabic-*.ttf).
+/// الخط: نسخة مصغّرة من Noto Sans Arabic (assets/fonts/PdfArabic-*.ttf).
 /// اخترناه لأنه يحتوي كل أشكال الحروف العربية (المعزولة والبادئة وغيرها)
 /// التي تحتاجها مكتبة pdf، بينما يفتقد Cairo بعضها (فيسقط حرف مثل «ي» في «فوري»).
 abstract final class PdfService {
