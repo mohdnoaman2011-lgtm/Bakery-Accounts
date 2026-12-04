@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
-import '../state/app_scope.dart';
 import 'app_shell.dart';
 
-/// شاشة البداية: شعار واسم الفرن، ثم الانتقال تلقائيًا إلى التطبيق.
+/// شاشة البداية: الشعار ثم الانتقال تلقائيًا إلى التطبيق.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
@@ -48,11 +47,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final name = AppScope.read(context).displayName;
-
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -64,44 +60,14 @@ class _SplashScreenState extends State<SplashScreen> {
                   curve: Curves.easeOutCubic,
                   builder: (context, t, child) => Opacity(
                     opacity: t,
-                    child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
+                    child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 112,
-                          height: 112,
-                          decoration: BoxDecoration(
-                            color: AppColors.wheat,
-                            borderRadius: BorderRadius.circular(32),
-                          ),
-                          child: const Icon(
-                            Icons.bakery_dining,
-                            size: 64,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          style: textTheme.headlineMedium?.copyWith(
-                            color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'المنصرفات والتحويلات',
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: const Color(0xFFFFF1E3),
-                          ),
-                        ),
-                      ],
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      semanticLabel: 'شعار إدارة حسابات الأفران',
+                      fit: BoxFit.contain,
                     ),
                   ),
                 ),
@@ -112,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen> {
               child: SizedBox(
                 width: 28,
                 height: 28,
-                child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white),
+                child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.primary),
               ),
             ),
           ],
