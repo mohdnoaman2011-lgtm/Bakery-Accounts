@@ -150,6 +150,30 @@ class AppController extends ChangeNotifier {
 
   bool addBank(String name) => _addName(_banks, name);
 
+  /// يغيّر اسم البنك وينقل تحويلاته إلى الاسم الجديد.
+  /// يعيد false إذا كان الاسم فارغًا أو مستخدمًا لبنك آخر.
+  bool renameBank(String oldName, String raw) {
+    final name = raw.trim();
+    final i = _banks.indexOf(oldName);
+    if (i < 0 || name.isEmpty) return false;
+    if (name != oldName && _banks.contains(name)) return false;
+
+    _banks[i] = name;
+    for (var j = 0; j < _transfers.length; j++) {
+      final t = _transfers[j];
+      if (t.bank == oldName) {
+        _transfers[j] = Transfer(
+          operationNumber: t.operationNumber,
+          bank: name,
+          amount: t.amount,
+          date: t.date,
+        );
+      }
+    }
+    _changed();
+    return true;
+  }
+
   void removeBank(String name) {
     if (_banks.remove(name)) _changed();
   }
