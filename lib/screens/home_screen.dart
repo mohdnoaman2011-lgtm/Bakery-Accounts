@@ -103,7 +103,7 @@ class _BeneficiariesSection extends StatelessWidget {
             child: BeneficiaryTile(
               rank: i + 1,
               name: items[i].name,
-              remaining: data.remainingFor(items[i]),
+              amount: data.spentBy(items[i].name),
               onTap: () => openBeneficiaryExpense(context, items[i].name),
             ),
           ),

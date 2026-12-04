@@ -137,7 +137,7 @@ class NameListScreen extends StatelessWidget {
                   return BeneficiaryTile(
                     rank: i + 1,
                     name: b.name,
-                    remaining: data.remainingFor(b),
+                    amount: data.spentBy(b.name),
                     onTap: () => _beneficiaryActions(context, b),
                   );
                 }

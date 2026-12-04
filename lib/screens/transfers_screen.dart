@@ -29,7 +29,7 @@ class TransfersScreen extends StatelessWidget {
                 DataTableCard(
                   headers: ReportService.transferHeaders,
                   rows: ReportService.transferRows(data),
-                  flex: const [9, 13, 10, 10],
+                  flex: const [9, 12, 9, 12],
                   emphasizedColumn: 2,
                   onRowTap: (i) => Navigator.of(context).push(
                     MaterialPageRoute<void>(
