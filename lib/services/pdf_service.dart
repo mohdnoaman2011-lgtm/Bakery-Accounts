@@ -5,7 +5,7 @@ import 'package:printing/printing.dart';
 
 /// يولّد تقرير PDF عربي (RTL) من جدول ويشاركه/يحفظه.
 ///
-/// الأعمدة تُمرَّر بترتيب القراءة العربي (من اليمين إلى اليسار)،
+/// الأعمدة (و[columnFlex] نسب عرضها) تُمرَّر بترتيب القراءة العربي (من اليمين إلى اليسار)،
 /// وتُعكس داخليًا لأن جدول مكتبة pdf يرسم الأعمدة من اليسار إلى اليمين.
 ///
 /// الخط: نسخة مصغّرة من DejaVu Sans (assets/fonts/PdfArabic-*.ttf).
@@ -19,6 +19,7 @@ abstract final class PdfService {
     required List<List<String>> rows,
     required String totalLabel,
     required String total,
+    List<int>? columnFlex,
   }) async {
     final doc = await _build(
       title: title,
@@ -26,6 +27,7 @@ abstract final class PdfService {
       rows: rows,
       totalLabel: totalLabel,
       total: total,
+      columnFlex: columnFlex,
     );
     await Printing.sharePdf(bytes: await doc.save(), filename: '$fileName.pdf');
   }
@@ -36,7 +38,9 @@ abstract final class PdfService {
     required List<List<String>> rows,
     required String totalLabel,
     required String total,
+    List<int>? columnFlex,
   }) async {
+    assert(columnFlex == null || columnFlex.length == headers.length);
     final regular = await _loadFont('assets/fonts/PdfArabic-Regular.ttf');
     final bold = await _loadFont('assets/fonts/PdfArabic-Bold.ttf');
     final doc = pw.Document(theme: pw.ThemeData.withFont(base: regular, bold: bold));
@@ -62,6 +66,12 @@ abstract final class PdfService {
               color: PdfColor.fromInt(0xFFF3E3CC),
             ),
             cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            columnWidths: columnFlex == null
+                ? null
+                : {
+                    for (var i = 0; i < columnFlex.length; i++)
+                      i: pw.FlexColumnWidth(columnFlex.reversed.toList()[i].toDouble()),
+                  },
           ),
           pw.SizedBox(height: 16),
           pw.Row(
