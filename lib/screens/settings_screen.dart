@@ -53,11 +53,13 @@ class SettingsScreen extends StatelessWidget {
         _SheetOption(value: 'transfers', label: 'تقرير التحويلات', icon: Icons.swap_horiz),
       ],
     );
-    if (choice == 'expenses') {
-      await ReportService.exportExpenses(data);
-    } else if (choice == 'transfers') {
-      await ReportService.exportTransfers(data);
-    }
+    if (choice == null || !context.mounted) return;
+    await runExport(
+      context,
+      () => choice == 'expenses'
+          ? ReportService.exportExpenses(data)
+          : ReportService.exportTransfers(data),
+    );
   }
 
   Future<void> _backup(BuildContext context) async {

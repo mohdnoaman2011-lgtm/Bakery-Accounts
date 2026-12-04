@@ -5,6 +5,7 @@ import '../core/formatters.dart';
 import '../services/report_service.dart';
 import '../state/app_scope.dart';
 import '../widgets/data_table_card.dart';
+import '../widgets/dialogs.dart';
 import '../widgets/list_actions.dart';
 import '../widgets/page_header.dart';
 import '../widgets/total_bar.dart';
@@ -40,7 +41,7 @@ class ExpensesScreen extends StatelessWidget {
                   onAdd: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const AddExpenseScreen()),
                   ),
-                  onExportPdf: () => ReportService.exportExpenses(data),
+                  onExportPdf: () => runExport(context, () => ReportService.exportExpenses(data)),
                 ),
               ],
             ),
