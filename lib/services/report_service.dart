@@ -47,6 +47,7 @@ abstract final class ReportService {
       fileName: 'expenses',
       headers: expensePdfHeaders,
       rows: expensePdfRows(data),
+      columnFlex: const [3, 4, 3],
       totalLabel: 'إجمالي المنصرف',
       total: formatMoneyWithCurrency(data.totalExpenses, data.currency),
     );
@@ -58,6 +59,7 @@ abstract final class ReportService {
       fileName: 'transfers',
       headers: transferPdfHeaders,
       rows: transferPdfRows(data),
+      columnFlex: const [3, 2, 4, 3],
       totalLabel: 'إجمالي التحويلات',
       total: formatMoneyWithCurrency(data.totalTransfers, data.currency),
     );
