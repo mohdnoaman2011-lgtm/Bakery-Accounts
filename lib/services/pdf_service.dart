@@ -1,13 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-/// يولّد تقرير PDF عربي (RTL) من جدول ويشاركه/يحفظه.
+/// يولّد تقرير PDF عربي من جدول ويشاركه/يحفظه.
 ///
-/// الأعمدة تُمرَّر بترتيب القراءة العربي (من اليمين إلى اليسار)،
-/// وتُعكس داخليًا لأن جدول مكتبة pdf يرسم الأعمدة من اليسار إلى اليمين.
+/// يُبنى التقرير من HTML بخط Cairo المدمج ويُحوَّل إلى PDF عبر محرك الهاتف،
+/// فيُشكَّل النص العربي بنفس طريقة التطبيق (دون حروف ناقصة).
+/// الأعمدة تُمرَّر بترتيب القراءة العربي: أول عمود يظهر في أقصى اليمين.
 abstract final class PdfService {
+  static const _escape = HtmlEscape();
+
   static Future<void> shareTable({
     required String title,
     required String fileName,
@@ -16,63 +20,67 @@ abstract final class PdfService {
     required String totalLabel,
     required String total,
   }) async {
-    final doc = await _build(
+    final html = await _buildHtml(
       title: title,
       headers: headers,
       rows: rows,
       totalLabel: totalLabel,
       total: total,
     );
-    await Printing.sharePdf(bytes: await doc.save(), filename: '$fileName.pdf');
+    final bytes = await Printing.convertHtml(html: html, format: PdfPageFormat.a4);
+    await Printing.sharePdf(bytes: bytes, filename: '$fileName.pdf');
   }
 
-  static Future<pw.Document> _build({
+  static Future<String> _buildHtml({
     required String title,
     required List<String> headers,
     required List<List<String>> rows,
     required String totalLabel,
     required String total,
   }) async {
-    final regular = await _loadFont('assets/fonts/Cairo-Regular.ttf');
-    final bold = await _loadFont('assets/fonts/Cairo-Bold.ttf');
-    final doc = pw.Document(theme: pw.ThemeData.withFont(base: regular, bold: bold));
+    final regular = await _fontBase64('assets/fonts/Cairo-Regular.ttf');
+    final bold = await _fontBase64('assets/fonts/Cairo-Bold.ttf');
 
-    doc.addPage(
-      pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        textDirection: pw.TextDirection.rtl,
-        margin: const pw.EdgeInsets.all(32),
-        build: (_) => [
-          pw.Text(
-            title,
-            style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.SizedBox(height: 16),
-          pw.TableHelper.fromTextArray(
-            headers: headers.reversed.toList(),
-            data: [for (final row in rows) row.reversed.toList()],
-            cellAlignment: pw.Alignment.centerRight,
-            headerAlignment: pw.Alignment.centerRight,
-            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-            headerDecoration: const pw.BoxDecoration(
-              color: PdfColor.fromInt(0xFFF3E3CC),
-            ),
-            cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          ),
-          pw.SizedBox(height: 16),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Text(totalLabel, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-              pw.Text(total, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-            ],
-          ),
-        ],
-      ),
-    );
-    return doc;
+    final head = headers.map((h) => '<th>${_escape.convert(h)}</th>').join();
+    final body = rows
+        .map((row) => '<tr>${row.map((c) => '<td>${_escape.convert(c)}</td>').join()}</tr>')
+        .join();
+
+    return '''
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'CairoPdf'; font-weight: 400;
+  src: url(data:font/ttf;base64,$regular) format('truetype'); }
+@font-face { font-family: 'CairoPdf'; font-weight: 700;
+  src: url(data:font/ttf;base64,$bold) format('truetype'); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; font-family: 'CairoPdf', sans-serif; color: #000; font-size: 14px; }
+h1 { font-size: 22px; font-weight: 700; margin: 0 0 16px; }
+table { width: 100%; border-collapse: collapse; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #000; padding: 7px 10px; text-align: right; }
+th { background: #F3E3CC; font-weight: 700; }
+.total { display: flex; justify-content: space-between; margin-top: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>${_escape.convert(title)}</h1>
+<table>
+<thead><tr>$head</tr></thead>
+<tbody>$body</tbody>
+</table>
+<div class="total"><span>${_escape.convert(totalLabel)}</span><span>${_escape.convert(total)}</span></div>
+</body>
+</html>
+''';
   }
 
-  static Future<pw.Font> _loadFont(String asset) async =>
-      pw.Font.ttf(await rootBundle.load(asset));
+  static Future<String> _fontBase64(String asset) async {
+    final data = await rootBundle.load(asset);
+    return base64Encode(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+  }
 }
