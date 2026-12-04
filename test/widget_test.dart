@@ -69,6 +69,16 @@ void main() {
     expect(c.totalTransfers, 0);
   });
 
+  test('تعديل اسم البنك ينقل تحويلاته للاسم الجديد', () {
+    final c = _sample();
+    c.addBank('بنك الخرطوم');
+    expect(c.renameBank('بنك مصر', 'بنك فيصل'), isTrue);
+    expect(c.banks, ['بنك فيصل', 'بنك الخرطوم']);
+    expect(c.transfers.first.bank, 'بنك فيصل');
+    expect(c.renameBank('بنك فيصل', 'بنك الخرطوم'), isFalse);
+    expect(c.renameBank('بنك فيصل', '  '), isFalse);
+  });
+
   test('النسخة الاحتياطية تُستعاد كما هي، ومسح البيانات يُبقي الإعدادات', () {
     final c = _sample()..setBakeryName('فرن النور');
     final restored = AppController()..importJson(c.exportJson());
