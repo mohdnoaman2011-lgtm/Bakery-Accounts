@@ -30,10 +30,14 @@ class DataTableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final headerStyle = textTheme.labelLarge?.copyWith(
+      fontSize: 13,
       fontWeight: FontWeight.w800,
       color: AppColors.wheatDark,
     );
-    final cellStyle = textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+    final cellStyle = textTheme.bodyMedium?.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+    );
 
     return AppCard(
       padding: EdgeInsets.zero,
@@ -87,7 +91,7 @@ class _Line extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: color,
           border: showDivider

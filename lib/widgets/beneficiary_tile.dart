@@ -3,19 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 
-/// بطاقة مستفيد: رقم الترتيب، الاسم، والمبلغ المتبقي.
+/// بطاقة مستفيد: رقم الترتيب، الاسم، وإجمالي ما صُرف له.
 class BeneficiaryTile extends StatelessWidget {
   const BeneficiaryTile({
     super.key,
     required this.rank,
     required this.name,
-    required this.remaining,
+    required this.amount,
     this.onTap,
   });
 
   final int rank;
   final String name;
-  final double remaining;
+  final double amount;
   final VoidCallback? onTap;
 
   @override
@@ -45,7 +45,7 @@ class BeneficiaryTile extends StatelessWidget {
                 ),
               ),
               Text(
-                formatMoney(remaining),
+                formatMoney(amount),
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
