@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -205,5 +206,16 @@ class _BeneficiaryDialogState extends State<_BeneficiaryDialog> {
         FilledButton(onPressed: _submit, child: const Text('حفظ')),
       ],
     );
+  }
+}
+
+/// ينفّذ تصدير تقرير مع رسالة "جارٍ التجهيز" ورسالة واضحة عند الفشل.
+Future<void> runExport(BuildContext context, Future<void> Function() job) async {
+  showSnack(context, 'جارٍ تجهيز التقرير...');
+  try {
+    await job();
+  } catch (e, stack) {
+    debugPrint('PDF export failed: $e\n$stack');
+    if (context.mounted) showSnack(context, 'تعذر إنشاء التقرير');
   }
 }
