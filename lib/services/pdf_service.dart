@@ -4,6 +4,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 /// يولّد تقرير PDF عربي (RTL) من جدول ويشاركه/يحفظه.
+///
+/// الأعمدة تُمرَّر بترتيب القراءة العربي (من اليمين إلى اليسار)،
+/// وتُعكس داخليًا لأن جدول مكتبة pdf يرسم الأعمدة من اليسار إلى اليمين.
 abstract final class PdfService {
   static Future<void> shareTable({
     required String title,
@@ -46,8 +49,8 @@ abstract final class PdfService {
           ),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: headers,
-            data: rows,
+            headers: headers.reversed.toList(),
+            data: [for (final row in rows) row.reversed.toList()],
             cellAlignment: pw.Alignment.centerRight,
             headerAlignment: pw.Alignment.centerRight,
             headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),

@@ -7,6 +7,25 @@ abstract final class ReportService {
   static const expenseHeaders = ['الاسم', 'المبلغ', 'التاريخ'];
   static const transferHeaders = ['رقم العملية', 'البنك', 'المبلغ', 'التاريخ'];
 
+  /// ترتيب أعمدة ملف PDF (من اليمين إلى اليسار).
+  static const expensePdfHeaders = ['التاريخ', 'الاسم', 'المبلغ'];
+  static const transferPdfHeaders = ['التاريخ', 'رقم العملية', 'البنك', 'المبلغ'];
+
+  static List<List<String>> expensePdfRows(AppController data) => [
+        for (final e in data.expenses)
+          [formatDate(e.date), e.name, formatMoney(e.amount)],
+      ];
+
+  static List<List<String>> transferPdfRows(AppController data) => [
+        for (final t in data.transfers)
+          [
+            formatDate(t.date),
+            '#${t.operationNumber}',
+            t.bank,
+            formatMoney(t.amount),
+          ],
+      ];
+
   static List<List<String>> expenseRows(AppController data) => [
         for (final e in data.expenses)
           [e.name, formatMoney(e.amount), formatDate(e.date)],
@@ -26,8 +45,8 @@ abstract final class ReportService {
     return PdfService.shareTable(
       title: 'المنصرفات',
       fileName: 'expenses',
-      headers: expenseHeaders,
-      rows: expenseRows(data),
+      headers: expensePdfHeaders,
+      rows: expensePdfRows(data),
       totalLabel: 'إجمالي المنصرف',
       total: formatMoneyWithCurrency(data.totalExpenses, data.currency),
     );
@@ -37,8 +56,8 @@ abstract final class ReportService {
     return PdfService.shareTable(
       title: 'التحويلات',
       fileName: 'transfers',
-      headers: transferHeaders,
-      rows: transferRows(data),
+      headers: transferPdfHeaders,
+      rows: transferPdfRows(data),
       totalLabel: 'إجمالي التحويلات',
       total: formatMoneyWithCurrency(data.totalTransfers, data.currency),
     );
