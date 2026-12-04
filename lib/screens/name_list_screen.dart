@@ -97,6 +97,20 @@ class NameListScreen extends StatelessWidget {
     if (confirmed) data.removeBeneficiary(b.name, withExpenses: true);
   }
 
+  Future<void> _renameBank(BuildContext context, String name) async {
+    final data = AppScope.read(context);
+    final newName = await showTextInputDialog(
+      context,
+      title: 'تعديل اسم البنك',
+      initial: name,
+      hint: kind.hint,
+    );
+    if (newName == null || newName == name) return;
+    if (!data.renameBank(name, newName) && context.mounted) {
+      showSnack(context, newName.isEmpty ? 'اكتب اسم البنك' : 'الاسم موجود بالفعل');
+    }
+  }
+
   Future<void> _removeBank(BuildContext context, String name) async {
     final data = AppScope.read(context);
     final confirmed = await confirmDialog(
@@ -147,10 +161,21 @@ class NameListScreen extends StatelessWidget {
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    trailing: IconButton(
-                      tooltip: 'حذف',
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _removeBank(context, name),
+                    onTap: () => _renameBank(context, name),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'تعديل',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _renameBank(context, name),
+                        ),
+                        IconButton(
+                          tooltip: 'حذف',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _removeBank(context, name),
+                        ),
+                      ],
                     ),
                   ),
                 );
