@@ -182,16 +182,12 @@ class _SheetOption {
   const _SheetOption({
     required this.value,
     required this.label,
-    this.subtitle,
-    this.icon,
-    this.selected = false,
+    required this.icon,
   });
 
   final String value;
   final String label;
-  final String? subtitle;
-  final IconData? icon;
-  final bool selected;
+  final IconData icon;
 }
 
 Future<T?> _showSheet<T>(
@@ -215,12 +211,8 @@ Future<T?> _showSheet<T>(
           ),
           for (final option in options)
             ListTile(
-              leading: option.icon == null ? null : Icon(option.icon),
+              leading: Icon(option.icon),
               title: Text(option.label),
-              subtitle: option.subtitle == null ? null : Text(option.subtitle!),
-              trailing: option.selected
-                  ? const Icon(Icons.check, color: AppColors.primary)
-                  : null,
               onTap: () => Navigator.of(ctx).pop(option.value as T),
             ),
         ],
