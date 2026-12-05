@@ -53,6 +53,13 @@ class AppController extends ChangeNotifier {
   List<Expense> get expenses => List.unmodifiable(_expenses);
   List<Transfer> get transfers => List.unmodifiable(_transfers);
 
+  /// هل يوجد أي شيء يستحق الحفظ في نسخة احتياطية؟
+  bool get hasData =>
+      _expenses.isNotEmpty ||
+      _transfers.isNotEmpty ||
+      _beneficiaries.isNotEmpty ||
+      _banks.isNotEmpty;
+
   double get totalExpenses => _expenses.fold(0, (sum, e) => sum + e.amount);
   double get totalTransfers => _transfers.fold(0, (sum, t) => sum + t.amount);
 
