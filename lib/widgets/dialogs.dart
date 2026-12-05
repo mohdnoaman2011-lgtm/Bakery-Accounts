@@ -208,8 +208,17 @@ class _BeneficiaryDialogState extends State<_BeneficiaryDialog> {
   }
 }
 
-/// ينفّذ تصدير تقرير مع رسالة "جارٍ التجهيز" ورسالة واضحة عند الفشل.
-Future<void> runExport(BuildContext context, Future<void> Function() job) async {
+/// ينفّذ تصدير تقرير: ينبّه إن لم توجد بيانات، ثم يعرض "جارٍ التجهيز"،
+/// ويعرض رسالة واضحة عند الفشل.
+Future<void> runExport(
+  BuildContext context,
+  Future<void> Function() job, {
+  required bool hasData,
+}) async {
+  if (!hasData) {
+    showSnack(context, 'لا توجد بيانات لحفظها');
+    return;
+  }
   showSnack(context, 'جارٍ تجهيز التقرير...');
   try {
     await job();
