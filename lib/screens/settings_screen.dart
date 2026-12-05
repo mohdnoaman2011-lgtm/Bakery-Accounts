@@ -25,24 +25,6 @@ class SettingsScreen extends StatelessWidget {
     if (name != null) data.setBakeryName(name);
   }
 
-  Future<void> _pickCurrency(BuildContext context) async {
-    final data = AppScope.read(context);
-    final picked = await _showSheet<String>(
-      context,
-      title: 'العملة',
-      options: [
-        for (final entry in kCurrencies.entries)
-          _SheetOption(
-            value: entry.key,
-            label: entry.value,
-            subtitle: entry.key,
-            selected: entry.key == data.currency,
-          ),
-      ],
-    );
-    if (picked != null) data.setCurrency(picked);
-  }
-
   Future<void> _exportPdf(BuildContext context) async {
     final data = AppScope.read(context);
     final choice = await _showSheet<String>(
@@ -152,8 +134,7 @@ class SettingsScreen extends StatelessWidget {
                   _Tile(
                     icon: Icons.payments_outlined,
                     title: 'العملة',
-                    value: data.currency,
-                    onTap: () => _pickCurrency(context),
+                    value: 'جنيه سوداني (${data.currency})',
                   ),
                   const _Tile(icon: Icons.language, title: 'اللغة', value: 'العربية'),
                 ]),
