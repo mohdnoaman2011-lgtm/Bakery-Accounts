@@ -20,7 +20,6 @@ class AppController extends ChangeNotifier {
   final Future<void> Function(String json)? persist;
 
   String _bakeryName = '';
-  String _currency = defaultCurrency;
   final List<Beneficiary> _beneficiaries = [];
   final List<String> _banks = [];
   final List<Expense> _expenses = [];
@@ -46,7 +45,8 @@ class AppController extends ChangeNotifier {
   // ---- القراءة ----
   String get bakeryName => _bakeryName;
   String get displayName => _bakeryName.isEmpty ? defaultAppName : _bakeryName;
-  String get currency => _currency;
+  /// العملة ثابتة: الجنيه السوداني.
+  String get currency => defaultCurrency;
   List<Beneficiary> get beneficiaries => List.unmodifiable(_beneficiaries);
   List<String> get beneficiaryNames => [for (final b in _beneficiaries) b.name];
   List<String> get banks => List.unmodifiable(_banks);
@@ -76,11 +76,6 @@ class AppController extends ChangeNotifier {
   // ---- الإعدادات ----
   void setBakeryName(String value) {
     _bakeryName = value.trim();
-    _changed();
-  }
-
-  void setCurrency(String value) {
-    _currency = value;
     _changed();
   }
 
@@ -229,7 +224,6 @@ class AppController extends ChangeNotifier {
   Map<String, dynamic> _toJson() => {
         'version': 1,
         'bakeryName': _bakeryName,
-        'currency': _currency,
         'beneficiaries': [for (final b in _beneficiaries) b.toJson()],
         'banks': _banks,
         'expenses': [for (final e in _expenses) e.toJson()],
@@ -257,10 +251,8 @@ class AppController extends ChangeNotifier {
       for (final b in json['banks'] as List? ?? const []) b as String,
     ];
     final name = json['bakeryName'] as String? ?? '';
-    final currency = json['currency'] as String? ?? defaultCurrency;
 
     _bakeryName = name;
-    _currency = currency;
     _beneficiaries
       ..clear()
       ..addAll(beneficiaries);
