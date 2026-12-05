@@ -41,7 +41,11 @@ class ExpensesScreen extends StatelessWidget {
                   onAdd: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const AddExpenseScreen()),
                   ),
-                  onExportPdf: () => runExport(context, () => ReportService.exportExpenses(data)),
+                  onExportPdf: () => runExport(
+                    context,
+                    () => ReportService.exportExpenses(data),
+                    hasData: data.expenses.isNotEmpty,
+                  ),
                 ),
               ],
             ),

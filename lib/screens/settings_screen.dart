@@ -36,11 +36,13 @@ class SettingsScreen extends StatelessWidget {
       ],
     );
     if (choice == null || !context.mounted) return;
+    final isExpenses = choice == 'expenses';
     await runExport(
       context,
-      () => choice == 'expenses'
+      () => isExpenses
           ? ReportService.exportExpenses(data)
           : ReportService.exportTransfers(data),
+      hasData: isExpenses ? data.expenses.isNotEmpty : data.transfers.isNotEmpty,
     );
   }
 
@@ -57,6 +59,10 @@ class SettingsScreen extends StatelessWidget {
     if (choice == null || !context.mounted) return;
 
     if (choice == 'save') {
+      if (!data.hasData) {
+        showSnack(context, 'لا توجد بيانات لحفظها');
+        return;
+      }
       try {
         final saved = await BackupService.saveToDevice(data.exportJson());
         if (saved && context.mounted) showSnack(context, 'تم حفظ النسخة الاحتياطية');

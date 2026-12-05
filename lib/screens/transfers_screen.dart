@@ -46,7 +46,11 @@ class TransfersScreen extends StatelessWidget {
                   onAdd: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const AddTransferScreen()),
                   ),
-                  onExportPdf: () => runExport(context, () => ReportService.exportTransfers(data)),
+                  onExportPdf: () => runExport(
+                    context,
+                    () => ReportService.exportTransfers(data),
+                    hasData: data.transfers.isNotEmpty,
+                  ),
                 ),
               ],
             ),
